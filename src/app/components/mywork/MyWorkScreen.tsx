@@ -6,7 +6,7 @@ import { readRecentEditorFiles, FILES_EVENT, renameEditorFile, deleteEditorFile,
 import { color, f } from "@/app/styleTokens";
 import { FEATURE_GROUPS } from "@/app/components/home/featureCatalog";
 import { WORK_KINDS, WORK_KIND_ORDER, workKindOf, type WorkKindId } from "@/app/data/workKinds";
-import { ToolIcon } from "@/app/components/common/ToolIcon";
+import { ToolIcon, ToolIconTile } from "@/app/components/common/ToolIcon";
 import { WorkItemMenu } from "@/app/components/common/WorkItemMenu";
 
 /**
@@ -182,9 +182,9 @@ function KindMenu({ filter, counts, onChange }: { filter: Filter; counts: Map<Wo
   );
 }
 
-/** 줄 앞 아이콘: 사이드바 "최근"과 같은 ToolIcon(20px, #90A1B9)을 회색 칸(32px) 안에 */
+/** 줄 앞 아이콘: 사이드바 "최근"과 같은 ToolIcon 을 회색 칸(32px) 안에(공통 ToolIconTile) */
 function KindIcon({ id }: { id: WorkKindId }) {
-  return <span aria-hidden className="size-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: "#f1f5f9", color: "#90A1B9" }}><ToolIcon id={WORK_KINDS[id].icon} size={20} /></span>;
+  return <ToolIconTile id={WORK_KINDS[id].icon} />;
 }
 
 /**

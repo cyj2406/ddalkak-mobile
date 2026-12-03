@@ -1018,7 +1018,7 @@ Hover·focus·selected·disabled 색 로직 자체는 건드리지 않았다(값
 
 ## 홈 첫 방문 온보딩 (2026-10-30)
 
-> 2026-11-20부터 지금 홈과 B안 모두 **시작 튜토리얼**(홈 → 한글 편집기 → 템플릿 → 딸깍 AI, 3단계)을 쓴다: [docs/starter-tour.md](starter-tour.md). 아래 예전 홈 온보딩은 더 띄우지 않는다(기록용).
+> 2026-11-20부터 지금 홈과 B안 모두 **시작 튜토리얼**(홈 → 한글 편집기 → 템플릿 → 딸깍 AI → 공유, 2026-12-03부터 4단계)을 쓴다: [docs/starter-tour.md](starter-tour.md). 아래 예전 홈 온보딩은 더 띄우지 않는다(기록용).
 
 - 코드는 `src/app/components/onboarding/` 한 폴더. 단계 데이터(대상·문구·스크롤·말풍선 위치·모바일 덮어쓰기)는 `onboardingSteps.ts` 에서만 고친다.
 - 대상은 클래스가 아니라 `data-onboarding` 속성으로 잡는다: `search`·`search-input`(HomeSearch) · `editor-row`(EditorQuickLinks) · `task-grid-title`(TaskGrid).
@@ -1178,6 +1178,8 @@ Hover·focus·selected·disabled 색 로직 자체는 건드리지 않았다(값
   - 크기 20px. 기본 색 #90A1B9.
   - 사이드바 최근: 아이콘을 감싼 칸 `.dk-nav-item__icon`이 색을 정한다. hover와 누름은 그 줄 글자색(#0f172a), 지금 페이지는 브랜드 색(#4f7bff).
   - 내 작업: 32px 회색 칸(#f1f5f9, 모서리 8) 안에 20px. 종류 메뉴의 종류 줄도 같은 20px 아이콘.
+  - 편집기 딸깍 AI 결과 카드(`AiAssistantPanel`, 2026-12-03): 결과 파일의 작업 종류 아이콘을 내 작업과 같은 회색 칸에(공통 `ToolIconTile`). 예: 한글 편집기에서 만든 공문 → `hwp`. 예전에는 모든 결과가 연한 블루 칸에 브랜드 색 프레임 아이콘(#)이었다. UI 디자인 캔버스의 프레임, 요소 결과는 파일이 아니라서 같은 회색 칸에 lucide `Frame` 20px(선 1.5)을 그대로 둔다.
+  - `ToolIconTile`(`common/ToolIcon.tsx`): 32px 칸 #f1f5f9, 모서리 8, 안에 ToolIcon 20px #90A1B9. 내 작업 줄과 AI 결과 카드가 같이 쓴다.
   - 이미지 편집기 파일은 Photo 아이콘. 파일에 진입점(홈 이미지로 들어왔는지 Photo 로 들어왔는지)이 저장되지 않아서다. 진입점을 저장하게 되면 그 값을 따른다(이미지 → image, Photo → photo).
 
 | 묶음 | 종류와 아이콘(ToolIcon id) |

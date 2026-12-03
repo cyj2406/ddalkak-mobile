@@ -26,7 +26,8 @@ export function useStarterPhase() {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => phase, () => phase);
 }
 
-export const STARTER_TOTAL = 3;
+/** 1 홈 한글 · 2 템플릿 · 3 딸깍 AI · 4 공유(2026-12-03 마무리 말풍선을 4단계로) */
+export const STARTER_TOTAL = 4;
 /** 첫 방문 1회 */
 export const STARTER_SEEN_KEY = "ddalkkak.onboarding.starterSeen";
 

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { LayoutGrid, Plus, Search, Sparkles, X } from "lucide-react";
+import { STARTER_TOTAL } from "@/app/components/onboarding/starterTour";
 
 import { Button } from "@/app/components/common/Button";
 import { Modal } from "@/app/components/common/Modal";
@@ -109,7 +110,8 @@ export function TemplatePanel({ kind, width = 300, onPreview, onBlank, onAskAi, 
 }
 
 /**
- * 템플릿 미리보기 창 — 큰 종이 · 이럴 때 써요 · 들어 있는 항목 · [이 서식으로 시작] [AI로 내용 채우기].
+ * 템플릿 미리보기 창 — 큰 종이 · 이럴 때 써요 · 들어 있는 항목 · [이 서식으로 시작].
+ * "AI로 내용 채우기" 버튼은 뺐다(2026-12-03 사용자 "필요 없음"). 내용은 서식을 넣은 뒤 딸깍 AI에게 말로 채운다.
  * 지금 문서에 내용이 있으면 적용 전에 "새 문서로 열기 / 지금 문서 바꾸기"를 묻는다(docs/doc-editor.md "2-2").
  */
 export function TemplatePreview({ template, docHasContent, onApply, onClose, guide }: {
@@ -117,13 +119,13 @@ export function TemplatePreview({ template, docHasContent, onApply, onClose, gui
   docHasContent: boolean;
   /** 시작 튜토리얼 2단계 중이면 어떤 버튼을 누를지 짚어 준다(docs/starter-tour.md) */
   guide?: boolean;
-  onApply: (opts: { withAi: boolean; target: "new" | "replace" }) => void;
+  onApply: (opts: { target: "new" | "replace" }) => void;
   onClose: () => void;
 }) {
-  const [asking, setAsking] = useState<null | { withAi: boolean }>(null);
-  const start = (withAi: boolean, close: () => void) => {
-    if (docHasContent) { setAsking({ withAi }); return; }
-    onApply({ withAi, target: "replace" });
+  const [asking, setAsking] = useState(false);
+  const start = (close: () => void) => {
+    if (docHasContent) { setAsking(true); return; }
+    onApply({ target: "replace" });
     close();
   };
   const wide = template.layout === "slide";
@@ -155,28 +157,21 @@ export function TemplatePreview({ template, docHasContent, onApply, onClose, gui
                 <div className="rounded-xl p-4" style={{ background: "#f8fafc", border: "1px solid #e2e8f0" }} role="group" aria-label="열 방법">
                   <p style={{ fontSize: editorType.large, fontWeight: 700, color: "#111827" }}>지금 문서에 쓴 내용이 있어요. 어떻게 열까요?</p>
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <Button variant="primary" size="md" onClick={() => { onApply({ withAi: asking.withAi, target: "new" }); close(); }}>새 문서로 열기</Button>
-                    <Button variant="secondary" size="md" onClick={() => { onApply({ withAi: asking.withAi, target: "replace" }); close(); }}>지금 문서 바꾸기</Button>
-                    <Button variant="secondary" size="md" onClick={() => setAsking(null)}>취소</Button>
+                    <Button variant="primary" size="md" onClick={() => { onApply({ target: "new" }); close(); }}>새 문서로 열기</Button>
+                    <Button variant="secondary" size="md" onClick={() => { onApply({ target: "replace" }); close(); }}>지금 문서 바꾸기</Button>
+                    <Button variant="secondary" size="md" onClick={() => setAsking(false)}>취소</Button>
                   </div>
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="primary" size="md" onClick={() => start(false, close)} data-starter-pulse={guide ? "" : undefined}>이 서식으로 시작</Button>
-                  <Button variant="secondary" size="md" onClick={() => start(true, close)} style={{ color: color.brand }}>
-                    <Sparkles size={15} />AI로 내용 채우기
-                  </Button>
+                  <Button variant="primary" size="md" onClick={() => start(close)} data-starter-pulse={guide ? "" : undefined}>이 서식으로 시작</Button>
                 </div>
               )}
-              {guide && !asking ? (
+              {guide && !asking && (
                 /* 튜토리얼 중엔 회색 설명 대신 누를 곳을 짚는다(2026-11-20 "양식 누르면 뭘 선택할지 가이드") */
                 <p className="flex items-start gap-2 rounded-lg" style={{ fontSize: editorType.body, lineHeight: "20px", color: "#1e293b", background: color.surface.accent, padding: "10px 12px", marginTop: 12, wordBreak: "keep-all" }}>
-                  <span aria-hidden className="shrink-0 rounded-full" style={{ fontSize: 11, fontWeight: 700, color: color.brand, background: "#fff", padding: "1px 6px", marginTop: 1 }}>2/3</span>
+                  <span aria-hidden className="shrink-0 rounded-full" style={{ fontSize: 11, fontWeight: 700, color: color.brand, background: "#fff", padding: "1px 6px", marginTop: 1 }}>2/{STARTER_TOTAL}</span>
                   <span><b style={{ fontWeight: 700 }}>이 서식으로 시작</b>을 눌러 양식만 넣어 봐요. 내용은 다음 단계에서 딸깍 AI가 채워 줘요.</span>
-                </p>
-              ) : (
-                <p style={{ fontSize: editorType.caption, color: "#94a3b8", marginTop: 12, wordBreak: "keep-all" }}>
-                  AI로 내용 채우기: 서식을 넣고, 오른쪽 딸깍 AI에 이 서식의 빈칸이 열려요. 적은 내용으로 견본 글을 바꿔 줘요.
                 </p>
               )}
             </div>

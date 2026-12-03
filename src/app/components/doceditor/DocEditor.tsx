@@ -1,3 +1,4 @@
+import { WORK_KINDS, workKindOf } from "@/app/data/workKinds";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileUp, LayoutGrid, MessageCircle, Sparkles, History } from "lucide-react";
 
@@ -245,8 +246,8 @@ export function DocEditor({ kind, onBack, onBellClick, onSwitchApp, profileMenu,
   onManageModels?: () => void;
   /** 메인 사이드바 "최근 작업"에서 고른 파일 — 있으면 새 빈 문서 대신 그 파일로 연다 */
   initialDocId?: string;
-  /** 홈 B안(2026-11-20): 고른 템플릿으로 바로 시작. withAi면 "내용 채우기" 카드까지 연다 */
-  initialTemplate?: { id: string; withAi: boolean };
+  /** 홈 B안(2026-11-20): 고른 템플릿으로 바로 시작 */
+  initialTemplate?: { id: string };
   /** 홈 B안 "빈 화면에서 시작": 딸깍 AI 입력창에 이 문장을 넣어 둔다 */
   initialPrompt?: string;
 }) {
@@ -391,16 +392,14 @@ export function DocEditor({ kind, onBack, onBellClick, onSwitchApp, profileMenu,
     return d.id;
   };
 
-  const applyTemplate = (tpl: DocTemplate, { withAi, target }: { withAi: boolean; target: "new" | "replace" }) => {
+  const applyTemplate = (tpl: DocTemplate, { target }: { target: "new" | "replace" }) => {
     const p: Partial<DocFile> = { templateId: tpl.id, ai: undefined, name: tpl.title, cause: `${tpl.title} 템플릿으로 시작`, causeBy: "template" };
     if (target === "new") openNew(p); else patch(activeId, p);
     setTemplatesOpen(false);
-    // AI로 내용 채우기 → 그 템플릿 칸으로 바뀐 "내용 채우기" 카드를 펼친다(빈 입력창에 문장만 넣던 것보다 무엇을 적을지 보인다)
-    // 튜토리얼 2단계에서 AI 버튼을 눌러도 3단계(입력창에 요청을 대신 적어 두기)로 이어지게 카드는 펼치지 않는다
-    if (withAi && getStarterPhase() === "template" && kind === "hangul") setDock("ai");
-    else if (withAi) { setDock("ai"); setAiDot(false); setBriefOpen({ key: Date.now() }); }
-    else showToast("템플릿을 넣었어요. 위쪽 템플릿 버튼으로 다시 열 수 있어요.");
+    // "AI로 내용 채우기" 버튼은 뺐다(2026-12-03). 내용은 딸깍 AI에게 말로 채우거나 "자세히 적어서 요청하기"(템플릿 칸)로
+    showToast("템플릿을 넣었어요. 위쪽 템플릿 버튼으로 다시 열 수 있어요.");
   };
+
 
   // 홈 B안에서 템플릿·문장을 들고 열렸을 때 한 번만
   const startedFromHome = useRef(false);
@@ -408,7 +407,7 @@ export function DocEditor({ kind, onBack, onBellClick, onSwitchApp, profileMenu,
     if (startedFromHome.current) return;
     startedFromHome.current = true;
     const tpl = initialTemplate && DOC_TEMPLATES.find((x) => x.id === initialTemplate.id);
-    if (tpl) applyTemplate(tpl, { withAi: initialTemplate!.withAi, target: "replace" });
+    if (tpl) applyTemplate(tpl, { target: "replace" });
     else if (initialPrompt) { setTemplatesOpen(false); setDock("ai"); setPrefill({ text: initialPrompt, key: Date.now() }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -460,7 +459,7 @@ export function DocEditor({ kind, onBack, onBellClick, onSwitchApp, profileMenu,
     // 모델에 따라: 딸깍 AI 높음 2배 · 낮음 절반, 내 키는 0(docs/ai-models.md "2-2")
     const credit = creditFor(req.model, 30);
     if (credit) setCreditBalance((b) => b - credit);
-    return { summary: kind === "video" ? `「${title}」 장면 ${heads.length}개를 타임라인에 넣었어요.` : kind === "image" ? `「${title}」 이미지를 캔버스에 만들었어요.` : kind === "excel" ? `「${title}」 표를 시트에 넣었어요. 열 ${heads.length}개.` : kind === "ppt" ? `「${title}」 슬라이드 ${heads.length}장을 만들었어요.` : `「${title}」 초안을 문서에 넣었어요. 항목 ${heads.length}개를 썼어요.`, credit, stepsDone: steps.length, stopped: false, addedCount: heads.length, target: { id: docId, label: title, meta: `${conf.ext.toUpperCase()} · ${kind === "excel" ? `열 ${heads.length}개` : kind === "ppt" ? `슬라이드 ${heads.length}장` : kind === "video" ? `장면 ${heads.length}개` : kind === "image" ? "1080×1080" : `항목 ${heads.length}개`}` }, createdRootId: resultId };
+    return { summary: kind === "video" ? `「${title}」 장면 ${heads.length}개를 타임라인에 넣었어요.` : kind === "image" ? `「${title}」 이미지를 캔버스에 만들었어요.` : kind === "excel" ? `「${title}」 표를 시트에 넣었어요. 열 ${heads.length}개.` : kind === "ppt" ? `「${title}」 슬라이드 ${heads.length}장을 만들었어요.` : `「${title}」 초안을 문서에 넣었어요. 항목 ${heads.length}개를 썼어요.`, credit, stepsDone: steps.length, stopped: false, addedCount: heads.length, target: { id: docId, label: title, icon: WORK_KINDS[workKindOf(kind, title)].icon, meta: `${conf.ext.toUpperCase()} · ${kind === "excel" ? `열 ${heads.length}개` : kind === "ppt" ? `슬라이드 ${heads.length}장` : kind === "video" ? `장면 ${heads.length}개` : kind === "image" ? "1080×1080" : `항목 ${heads.length}개`}` }, createdRootId: resultId };
   };
 
   // 영상편집은 코멘트 없음(dev: 딸깍 AI · 템플릿 · 기록만, docs/editor-common-header.md "1")
@@ -496,14 +495,14 @@ export function DocEditor({ kind, onBack, onBellClick, onSwitchApp, profileMenu,
     return () => { window.clearInterval(t); document.removeEventListener("click", click, true); document.removeEventListener("keydown", key, true); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [starter, kind]);
-  // shareTip: 3단계 [끝내기]도 마무리 말풍선을 띄운다(2026-11-27). 버튼 이름이 "끝내기"라 다 했다고 여기고 누르는 사람이 많다.
-  // 머리줄 건너뛰기 · Esc · 2단계에서 끝낸 경우만 안 띄운다
-  const finishStarter = (done: boolean, shareTipAnyway = false) => {
+  // 4단계(공유): AI 결과가 문서에 들어가거나 3단계 [다음]을 누르면 뜬다(2026-12-03, 예전 "마무리 말풍선"을 4단계로).
+  // 3단계 버튼이 "끝내기"인데 또 말풍선이 떠서 끝난 게 아닌 것처럼 보였다. 머리줄 건너뛰기 · Esc · 2단계에서 끝낸 경우는 안 띄운다
+  const finishStarter = (done: boolean) => {
     track(done ? "starter_complete" : "starter_skip", { step: getStarterPhase() === "template" ? 2 : 3 });
     setStarterPhase(null); markHintSeen("templates"); markHintSeen("ai");
     // 끝까지 한 사람에게만 공유 마무리 말풍선(2026-11-27). 공유는 받는 사람이 있어야 해 볼 수 있어 단계로 넣지 않고,
     // 결과물이 막 생긴 순간에 자리만 알려 준다. AI가 쓴 걸 먼저 보도록 잠깐 뒤에 띄운다
-    if (done || shareTipAnyway) window.setTimeout(() => { if (getStarterPhase() === null) { setStarterPhase("share"); track("starter_share_tip_view"); } }, 900);
+    if (done) window.setTimeout(() => { if (getStarterPhase() === null) { setStarterPhase("share"); track("starter_share_tip_view"); } }, 900);
   };
   const shareTip = kind === "hangul" && starter === "share";
   const closeShareTip = useCallback((via: string) => { if (getStarterPhase() === "share") { setStarterPhase(null); track("starter_share_tip_close", { via }); } }, []);
@@ -523,10 +522,10 @@ export function DocEditor({ kind, onBack, onBellClick, onSwitchApp, profileMenu,
   const aiHint = useHintVisible("ai") && !tour;
   const coachBtn = { height: 36, padding: "0 14px", fontSize: 13 } as const;
   const starterCoach = shareTip ? (
-    <Coachmark tip target='[data-onboarding="share"]' placement="bottom" step={STARTER_TOTAL} total={STARTER_TOTAL}
+    <Coachmark tip target='[data-onboarding="share"]' placement="bottom" step={4} total={STARTER_TOTAL}
       title="함께 고치려면 공유해요" body="링크를 보내면 받는 사람이 문서에 바로 코멘트를 남길 수 있어요. 파일을 주고받지 않아도 돼요."
       onSkip={() => closeShareTip("esc")}
-      actions={<Button variant="secondary" size="md" onClick={() => closeShareTip("ok")} style={coachBtn}>확인</Button>} />
+      actions={<Button variant="secondary" size="md" onClick={() => closeShareTip("ok")} style={coachBtn}>끝내기</Button>} />
   ) : !tour || booting ? null : starter === "template" ? (!preview && (
     <Coachmark target='[data-onboarding="tpl-panel"]' placement="right" step={2} total={STARTER_TOTAL}
       pulse='[data-onboarding="tpl-panel"] button[aria-label$="미리보기"] > span:first-child'
@@ -538,7 +537,7 @@ export function DocEditor({ kind, onBack, onBellClick, onSwitchApp, profileMenu,
       pulse='[data-onboarding="ai-composer"] button[aria-label="보내기"]'
       title="말로만 해도 채워 줘요" body="딸깍 AI에게 하고 싶은 걸 적으면 문서를 대신 써 줘요. 보내기를 눌러 보세요."
       onSkip={() => finishStarter(false)}
-      actions={<Button variant="secondary" size="md" onClick={() => finishStarter(false, true)} style={coachBtn}>끝내기</Button>} />
+      actions={<Button variant="secondary" size="md" onClick={() => { markHintSeen("templates"); markHintSeen("ai"); setStarterPhase("share"); track("starter_step_view", { step: 4, via: "next" }); }} style={coachBtn}>다음</Button>} />
   ) : null;
   const pdfOpen = kind === "pdf" && !!active.pdfName && !!pdfUrls.current[activeId];
   const dockTabs = [

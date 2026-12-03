@@ -102,11 +102,11 @@ export function Coachmark({ target, title, body, step, total, placement = "right
         style={{ top: pos.top, left: pos.left, width, background: color.surface.default, borderRadius: radius.card, boxShadow: shadow.modal, padding: "18px 20px 20px",
           animation: prefersReducedMotion() ? undefined : "starter-in 160ms ease" }}>
         <div className="flex items-center justify-between" style={{ height: 24 }}>
-          <span className="flex items-center gap-2" aria-label={tip ? `${total}단계를 모두 했어요` : `${total}단계 중 ${step}단계`}>
+          <span className="flex items-center gap-2" aria-label={`${total}단계 중 ${step}단계`}>
             <span aria-hidden className="flex gap-1">
-              {Array.from({ length: total }, (_, i) => <span key={i} style={{ width: !tip && i === step - 1 ? 14 : 6, height: 6, borderRadius: 3, background: tip || i < step ? color.brand : color.border.default }} />)}
+              {Array.from({ length: total }, (_, i) => <span key={i} style={{ width: i === step - 1 ? 14 : 6, height: 6, borderRadius: 3, background: i < step ? color.brand : color.border.default }} />)}
             </span>
-            <span aria-hidden style={{ fontSize: 12, fontWeight: 600, color: tip ? color.brand : color.text.secondary, fontVariantNumeric: "tabular-nums" }}>{tip ? "다 했어요" : `${step}/${total}`}</span>
+            <span aria-hidden style={{ fontSize: 12, fontWeight: 600, color: color.text.secondary, fontVariantNumeric: "tabular-nums" }}>{`${step}/${total}`}</span>
           </span>
           {onSkip && !tip && (
             <button type="button" onClick={onSkip} className="rounded-md px-1.5 py-0.5 outline-none hover:bg-[#f1f5f9] focus-visible:ring-2 focus-visible:ring-[#4f7bff]" style={{ fontSize: 12.5, fontWeight: 600, color: color.text.secondary }}>건너뛰기</button>

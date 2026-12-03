@@ -5565,7 +5565,7 @@ export default function App() {
   // 홈 B안(2026-11-20 시안) — 지우려면 이 블록 · HomeB 렌더 · HomeVariantSwitch · components/home/HomeB.tsx 를 지운다
   const [homeVariant, setHomeVariantRaw] = useState<HomeVariant>(() => { try { return localStorage.getItem("ddalkkak.homeVariant") === "b" ? "b" : "a"; } catch { return "a"; } });
   const setHomeVariant = (v: HomeVariant) => { setHomeVariantRaw(v); try { localStorage.setItem("ddalkkak.homeVariant", v); } catch { /* 이번 세션만 */ } };
-  const [docStart, setDocStart] = useState<{ template?: { id: string; withAi: boolean }; prompt?: string; key: number } | undefined>();
+  const [docStart, setDocStart] = useState<{ template?: { id: string }; prompt?: string; key: number } | undefined>();
   const [uiInitialId, setUiInitialId] = useState<string | undefined>();
   /** 에디터(UI 디자인·한글·워드)는 한 번에 하나. 닫을 때는 둘 다 닫는다 */
   const setUiDesignOpen = (open: boolean) => { setUiDesignOpenRaw(open); setDocEditor(null); };
@@ -5768,7 +5768,7 @@ export default function App() {
         <HomeB
           recent={recentFiles.slice(0, 6)}
           onOpenEditor={(k) => openEditor(k)}
-          onOpenTemplate={(tpl, withAi) => { setDocInitialId(undefined); setUiDesignOpenRaw(false); setDocStart({ template: { id: tpl.id, withAi }, key: Date.now() }); setDocEditor(tpl.kind); }}
+          onOpenTemplate={(tpl) => { setDocInitialId(undefined); setUiDesignOpenRaw(false); setDocStart({ template: { id: tpl.id }, key: Date.now() }); setDocEditor(tpl.kind); }}
           onAskAi={(k, prompt) => { setDocInitialId(undefined); setUiDesignOpenRaw(false); setDocStart({ prompt, key: Date.now() }); setDocEditor(k); }}
           onOpenRecent={openRecentFile}
           onHelp={() => navigate("request-help")}

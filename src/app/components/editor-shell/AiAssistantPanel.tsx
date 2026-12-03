@@ -1,3 +1,4 @@
+import { ToolIconTile, type ToolIconId } from "@/app/components/common/ToolIcon";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, FileText, Frame, FolderOpen, Image as ImageIcon, MessagesSquare, Loader2, MessageSquarePlus, Plus, Scan, Sparkles, Square, Trash2, Upload, X, Zap, ListChecks, Crosshair, Copy, BookOpen, Paperclip, FolderPlus } from "lucide-react";
 
@@ -27,7 +28,8 @@ export interface AiRequest { prompt: string; attachments: AiAttachment[]; instru
 export interface AiResult {
   summary: string; credit: number; stepsDone: number; stopped: boolean; addedCount: number;
   /** 결과 카드 — 누르면 캔버스에서 그 요소를 선택해 보여 준다(Claude 결과 파일 카드처럼) */
-  target?: { id: string; label: string; meta: string };
+  /** icon: 결과 파일의 작업 종류 아이콘(ToolIcon). 없으면 같은 회색 칸에 프레임 아이콘(UI 디자인 캔버스의 프레임, 요소 결과) */
+  target?: { id: string; label: string; meta: string; icon?: ToolIconId };
   /** 새로 만든 최상위 요소 — 있으면 최신 결과에 한해 ↶ 되돌리기(만든 것만 지움) */
   createdRootId?: string;
   /** 요청이 모호해 되물은 답 — 작업·크레딧 없음 */
@@ -633,7 +635,7 @@ function AiTurn({ m, onRunPlan, onCancelPlan, onShow }: { m: AiMsg; isLatest: bo
           style={{ border: "1px solid #e5e7eb" }}
           title="캔버스에서 선택해 보기"
         >
-          <span className="size-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: color.surface.accent }}><Frame size={15} color={color.brand} /></span>
+          {r.target.icon ? <ToolIconTile id={r.target.icon} /> : <span aria-hidden className="size-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: "#f1f5f9", color: "#90A1B9" }}><Frame size={20} strokeWidth={1.5} /></span>}
           <span className="min-w-0 flex-1">
             <span className="block truncate" style={{ fontSize: editorType.body, fontWeight: 700, color: "#111827" }}>{r.target.label}</span>
             <span className="block truncate" style={{ fontSize: editorType.caption, color: "#64748b" }}>{r.target.meta}</span>

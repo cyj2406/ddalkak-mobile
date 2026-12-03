@@ -70,4 +70,13 @@ export function ToolIcon({ id, size = 20, className }: { id: ToolIconId; size?: 
   );
 }
 
+/** 회색 칸(32px, #f1f5f9, 모서리 8) 안의 ToolIcon 20px(#90A1B9). 내 작업 줄과 편집기 AI 결과 카드가 같이 쓴다 */
+export function ToolIconTile({ id }: { id: ToolIconId }) {
+  return (
+    <span aria-hidden className="size-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: "#f1f5f9", color: "#90A1B9" }}>
+      <ToolIcon id={id} size={20} />
+    </span>
+  );
+}
+
 export default ToolIcon;

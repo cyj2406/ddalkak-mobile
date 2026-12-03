@@ -53,7 +53,7 @@ export function HomeB({ recent, onOpenEditor, onOpenTemplate, onAskAi, onOpenRec
   /** 최근 편집기 파일 — App이 편집기를 닫을 때마다 다시 읽은 목록(사이드바와 같은 것) */
   recent: RecentEditorFile[];
   onOpenEditor: (kind: EditorAppId) => void;
-  onOpenTemplate: (tpl: DocTemplate, withAi: boolean) => void;
+  onOpenTemplate: (tpl: DocTemplate) => void;
   onAskAi: (kind: DocKind, prompt: string) => void;
   onOpenRecent: (rf: RecentEditorFile) => void;
   onHelp: () => void;
@@ -171,7 +171,7 @@ function GroupHead({ no, title, sub }: { no: string; title: string; sub: string 
   );
 }
 
-function ResultGroup({ no, title, sub, items, empty, onOpen }: { no: string; title: string; sub: string; items: DocTemplate[]; empty: string; onOpen: (t: DocTemplate, withAi: boolean) => void }) {
+function ResultGroup({ no, title, sub, items, empty, onOpen }: { no: string; title: string; sub: string; items: DocTemplate[]; empty: string; onOpen: (t: DocTemplate) => void }) {
   return (
     <div>
       <GroupHead no={no} title={title} sub={sub} />
@@ -186,16 +186,17 @@ function ResultGroup({ no, title, sub, items, empty, onOpen }: { no: string; tit
 
 /**
  * 템플릿 카드(2026-11-20 정리, 사용자 "정신 사나움, 파란색 너무 많음") — Canva · 미리캔버스처럼 평소엔 그림 + 이름 + 편집기 · 분류만.
- * 버튼은 마우스를 올리거나 키보드로 들어왔을 때만 그림 위에 흰색으로: [✨ AI로 채우기] [그대로 열기]. 카드를 누르면 AI로 채우기.
+ * 버튼은 마우스를 올리거나 키보드로 들어왔을 때만 그림 위에 흰색으로: [이 서식으로 시작]. 카드를 눌러도 같다.
+ * "AI로 채우기" 버튼은 뺐다(2026-12-03 사용자 "필요 없음", 편집기 미리보기 창과 같게).
  * 카드 테두리 · 파란 채움 버튼을 없애 목록 전체에 파란색이 남지 않게 했다.
  */
-function TemplateCard({ t, onOpen }: { t: DocTemplate; onOpen: (t: DocTemplate, withAi: boolean) => void }) {
+function TemplateCard({ t, onOpen }: { t: DocTemplate; onOpen: (t: DocTemplate) => void }) {
   const wide = t.layout === "slide";
   const pill = "h-9 w-[136px] justify-center whitespace-nowrap rounded-full inline-flex items-center gap-1 bg-white outline-none focus-visible:ring-2 focus-visible:ring-[#4f7bff] hover:bg-[#f8fafc]";
   return (
     <div className="group flex flex-col gap-2.5">
       <div className="relative overflow-hidden flex items-center justify-center rounded-2xl" style={{ background: "#f1f5f9", aspectRatio: "4 / 3" }}>
-        <button type="button" onClick={() => onOpen(t, true)} aria-label={`${t.title} AI로 채우기`} className="absolute inset-0 z-0 outline-none" tabIndex={-1} />
+        <button type="button" onClick={() => onOpen(t)} aria-label={`${t.title} 서식으로 시작`} className="absolute inset-0 z-0 outline-none" tabIndex={-1} />
         {t.cover ? (
           <img src={t.cover} alt="" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.04] pointer-events-none" draggable={false} />
         ) : (
@@ -203,10 +204,9 @@ function TemplateCard({ t, onOpen }: { t: DocTemplate; onOpen: (t: DocTemplate, 
             <PaperThumb template={t} scale={wide ? 1.4 : 1} />
           </span>
         )}
-        {/* 마우스를 올리면: 살짝 어두운 막 + 흰 버튼 두 개 */}
+        {/* 마우스를 올리면: 살짝 어두운 막 + 흰 버튼 하나 */}
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto" style={{ background: "rgba(15,23,42,0.35)" }}>
-          <button type="button" onClick={() => onOpen(t, true)} className={pill} style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}><Sparkles size={14} color={color.brand} />AI로 채우기</button>
-          <button type="button" onClick={() => onOpen(t, false)} className={pill} style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>그대로 열기</button>
+          <button type="button" onClick={() => onOpen(t)} className={pill} style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>이 서식으로 시작</button>
         </div>
       </div>
       <div className="min-w-0 px-0.5">
