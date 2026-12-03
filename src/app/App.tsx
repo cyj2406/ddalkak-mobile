@@ -36,7 +36,6 @@ import RecommendedCarousel from "@/app/components/home/RecommendedCarousel";
 import HomeSearch from "@/app/components/home/HomeSearch";
 import { type EditorKind } from "@/app/components/home/EditorQuickLinks";
 import { HomeFeatureGrid } from "@/app/components/home/HomeFeatureGrid";
-import { HomeB } from "@/app/components/home/HomeB";
 import { MyWorkScreen as MyWorkList, PINS_EVENT } from "@/app/components/mywork/MyWorkScreen";
 import { EDITOR_APPS } from "@/app/components/editor-shell/apps";
 import { FEATURE_GROUPS, runFeature, type FeatureHandlers } from "@/app/components/home/featureCatalog";
@@ -2235,20 +2234,6 @@ function FormsAIScreen({ activeTab, onTabChange, sortOption, onSortChange, scrol
 }
 
 // ─── 화면 컴포넌트 ────────────────────────────────────────────────────────────
-
-/** 홈 시안 비교 스위치(2026-11-20, 임시) — 오른쪽 아래. B안을 지우면 이것도 지운다 */
-function HomeVariantSwitch({ value, onChange }: { value: HomeVariant; onChange: (v: HomeVariant) => void }) {
-  return (
-    <div className="fixed bottom-5 right-5 z-40 flex items-center gap-1 rounded-full bg-white p-1" style={{ ...f, boxShadow: "0px 8px 24px rgba(15,23,42,0.14)", border: `1px solid ${color.border.default}` }} role="radiogroup" aria-label="홈 시안">
-      <span className="pl-3 pr-1" style={{ fontSize: 13, fontWeight: 600, color: color.text.secondary }}>홈 시안</span>
-      {([["a", "지금 홈"], ["b", "B안"]] as const).map(([v, l]) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} className="h-8 px-3 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#4f7bff]" style={{ fontSize: 13, fontWeight: 600, background: value === v ? "#111827" : "transparent", color: value === v ? "#fff" : "#334155" }}>{l}</button>
-      ))}
-    </div>
-  );
-}
-
-type HomeVariant = "a" | "b";
 
 /** 데스크톱 홈: 첫 화면 맨 아래에 걸쳐 보일 템플릿 썸네일 높이, 격자 ↔ 템플릿 간격의 하한과 "여기까지만 간격에" 기준(HomeScreen) */
 const TEMPLATE_PEEK = 48;
@@ -5562,10 +5547,6 @@ export default function App() {
   const [docEditor, setDocEditor] = useState<DocKind | null>(null);
   // 사이드바 "최근 작업"에서 연 파일 — 편집기를 그 파일로 연다(없으면 새 빈 파일)
   const [docInitialId, setDocInitialId] = useState<string | undefined>();
-  // 홈 B안(2026-11-20 시안) — 지우려면 이 블록 · HomeB 렌더 · HomeVariantSwitch · components/home/HomeB.tsx 를 지운다
-  const [homeVariant, setHomeVariantRaw] = useState<HomeVariant>(() => { try { return localStorage.getItem("ddalkkak.homeVariant") === "b" ? "b" : "a"; } catch { return "a"; } });
-  const setHomeVariant = (v: HomeVariant) => { setHomeVariantRaw(v); try { localStorage.setItem("ddalkkak.homeVariant", v); } catch { /* 이번 세션만 */ } };
-  const [docStart, setDocStart] = useState<{ template?: { id: string }; prompt?: string; key: number } | undefined>();
   const [uiInitialId, setUiInitialId] = useState<string | undefined>();
   /** 에디터(UI 디자인·한글·워드)는 한 번에 하나. 닫을 때는 둘 다 닫는다 */
   const setUiDesignOpen = (open: boolean) => { setUiDesignOpenRaw(open); setDocEditor(null); };
@@ -5574,7 +5555,7 @@ export default function App() {
    *  공통 셸 편집기(doceditor, 2026-11-19). 예전엔 빈 템플릿 워크스페이스를 열었다. */
   const openEditor = (kind: EditorKind) => {
     if (kind === "layer") { setLayerEditorOpen(true); return; }
-    setDocInitialId(undefined); setUiInitialId(undefined); setDocStart(undefined);
+    setDocInitialId(undefined); setUiInitialId(undefined);
     if (kind === "uidesign") { setUiDesignOpen(true); return; }
     setUiDesignOpenRaw(false);
     setDocEditor(kind);
@@ -5703,7 +5684,6 @@ export default function App() {
   const openRecentFile = (rf: RecentEditorFile) => {
     if (rf.kind === "uidesign") { setUiInitialId(rf.id); setUiDesignOpen(true); return; }
     setDocInitialId(rf.id);
-    setDocStart(undefined);
     setUiDesignOpenRaw(false);
     setDocEditor(rf.kind as DocKind);
   };
@@ -5764,19 +5744,7 @@ export default function App() {
         bellRef={bellRef}
         profileMenu={profileMenu}
       />
-      {screen === "home" && homeVariant === "b" && (
-        <HomeB
-          recent={recentFiles.slice(0, 6)}
-          onOpenEditor={(k) => openEditor(k)}
-          onOpenTemplate={(tpl) => { setDocInitialId(undefined); setUiDesignOpenRaw(false); setDocStart({ template: { id: tpl.id }, key: Date.now() }); setDocEditor(tpl.kind); }}
-          onAskAi={(k, prompt) => { setDocInitialId(undefined); setUiDesignOpenRaw(false); setDocStart({ prompt, key: Date.now() }); setDocEditor(k); }}
-          onOpenRecent={openRecentFile}
-          onHelp={() => navigate("request-help")}
-          onViewAllTemplates={() => navigate("templates")}
-        />
-      )}
-      {screen === "home" && !editorOpen && !workspace && <HomeVariantSwitch value={homeVariant} onChange={setHomeVariant} />}
-      {screen === "home" && homeVariant === "a" && (
+      {screen === "home" && (
         <HomeScreen
           onSoon={(label) => showToast(`${label} 기능은 아직 준비 중이에요.`)}
           // 카드(전체 기능·대표 카테고리·바로 시작하기 캐러셀)를 눌러도 더 이상 아무
@@ -5945,11 +5913,9 @@ export default function App() {
       )}
       {docEditor && (
         <DocEditor
-          key={`${docEditor}:${docInitialId ?? "new"}:${docStart?.key ?? 0}`}
+          key={`${docEditor}:${docInitialId ?? "new"}`}
           kind={docEditor}
           initialDocId={docInitialId}
-          initialTemplate={docStart?.template}
-          initialPrompt={docStart?.prompt}
           onBack={() => setDocEditor(null)}
           onBellClick={() => setNotifOpen(true)}
           profileMenu={profileMenu}
@@ -5977,7 +5943,7 @@ export default function App() {
       ))}
       {/* 시작 튜토리얼(홈 → 한글 편집기 → 템플릿 → 딸깍 AI, 3단계). 지금 홈과 B안 모두(2026-11-20). docs/starter-tour.md
           예전 홈 온보딩(HomeOnboarding: 검색창 → 편집기 줄)은 더 띄우지 않는다. 파일은 남겨 둔다 */}
-      <StarterHome variant={homeVariant} enabled={screen === "home" && !workspace && !editorOpen && !settingsOpen} replayToken={onboardingReplay} onFollow={() => openEditor("hangul")} />
+      <StarterHome enabled={screen === "home" && !workspace && !editorOpen && !settingsOpen} replayToken={onboardingReplay} onFollow={() => openEditor("hangul")} />
       {settingsOpen && (
         <SettingsModal
           key={settingsNavKey}

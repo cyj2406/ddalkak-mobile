@@ -7,18 +7,14 @@ import { STARTER_SEEN_KEY, STARTER_TOTAL, getStarterPhase, setStarterPhase, useS
 import { track } from "./track";
 
 /**
- * 시작 튜토리얼 1단계(홈 B안). 새로 만들기 줄을 밝히고 [혼자 둘러볼게요] [30초 따라 하기].
- * 따라 하기 또는 줄에서 한글을 직접 누르면 한글 편집기로 넘어가 2단계(DocEditor 안 StarterEditorSteps).
+ * 시작 튜토리얼 1단계(홈). 기능 격자의 오피스 스위트 묶음을 밝히고 [혼자 둘러볼게요] [30초 따라 하기].
+ * 따라 하기 또는 묶음에서 HWP를 직접 누르면 한글 편집기로 넘어가 2단계(DocEditor 안 StarterEditorSteps).
+ * 홈 B안(새로 만들기 줄)은 2026-12-03 지웠다(지금 홈 확정).
  */
-// 홈 B안: 새로 만들기 줄 / 지금 홈(A안): 편집기 바로 열기 줄(2026-11-20 지금 홈에도 적용, 예전 홈 온보딩 대신)
-const ROWS = {
-  // 지금 홈: 2026-12-03 편집기 줄 대신 기능 격자 — 오피스 스위트 묶음과 HWP
-  a: { row: '[data-onboarding="office-group"]', hangul: '[data-onboarding="office-group"] button[aria-label="HWP 열기"]' },
-  b: { row: '[data-onboarding="new-row"]', hangul: '[data-onboarding="new-row"] button[aria-label="한글 새로 만들기"]' },
-};
+const ROW = '[data-onboarding="office-group"]';
+const HANGUL = '[data-onboarding="office-group"] button[aria-label="HWP 열기"]';
 
-export function StarterHome({ variant, enabled, replayToken, onFollow }: { variant: "a" | "b"; enabled: boolean; replayToken: number; onFollow: () => void }) {
-  const { row: ROW, hangul: HANGUL } = ROWS[variant];
+export function StarterHome({ enabled, replayToken, onFollow }: { enabled: boolean; replayToken: number; onFollow: () => void }) {
   const phase = useStarterPhase();
 
   const start = (source: "auto" | "replay") => {

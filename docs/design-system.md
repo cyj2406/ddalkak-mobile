@@ -1018,7 +1018,7 @@ Hover·focus·selected·disabled 색 로직 자체는 건드리지 않았다(값
 
 ## 홈 첫 방문 온보딩 (2026-10-30)
 
-> 2026-11-20부터 지금 홈과 B안 모두 **시작 튜토리얼**(홈 → 한글 편집기 → 템플릿 → 딸깍 AI → 공유, 2026-12-03부터 4단계)을 쓴다: [docs/starter-tour.md](starter-tour.md). 아래 예전 홈 온보딩은 더 띄우지 않는다(기록용).
+> 2026-11-20부터 홈은 **시작 튜토리얼**(홈 → 한글 편집기 → 템플릿 → 딸깍 AI → 공유, 2026-12-03부터 4단계)을 쓴다: [docs/starter-tour.md](starter-tour.md). 아래 예전 홈 온보딩은 더 띄우지 않는다(기록용).
 
 - 코드는 `src/app/components/onboarding/` 한 폴더. 단계 데이터(대상·문구·스크롤·말풍선 위치·모바일 덮어쓰기)는 `onboardingSteps.ts` 에서만 고친다.
 - 대상은 클래스가 아니라 `data-onboarding` 속성으로 잡는다: `search`·`search-input`(HomeSearch) · `editor-row`(EditorQuickLinks) · `task-grid-title`(TaskGrid).
