@@ -1,11 +1,11 @@
-import artImage from "@/assets/home/editor/image.png";
-import artWord from "@/assets/home/editor/word.png";
-import artHangul from "@/assets/home/editor/hangul.png";
-import artPpt from "@/assets/home/editor/ppt.png";
-import artExcel from "@/assets/home/editor/excel.png";
-import artPdf from "@/assets/home/editor/pdf.png";
-import artUiDesign from "@/assets/home/editor/ui-design.png";
-import artVideo from "@/assets/home/editor/video-edit.png";
+import artImage from "@/assets/home/features/image.png";
+import artWord from "@/assets/home/features/docx.png";
+import artHangul from "@/assets/home/features/hwp.png";
+import artPpt from "@/assets/home/features/pptx.png";
+import artExcel from "@/assets/home/features/xlsx.png";
+import artPdf from "@/assets/home/features/pdf-form.png";
+import artUiDesign from "@/assets/home/features/ui-design.png";
+import artVideo from "@/assets/home/features/video.png";
 
 /**
  * 딸깍 편집기 목록 — 홈 "편집기 바로 열기"와 공통 헤더 앱 이름 ▾(앱 전환 격자)가 **같은 목록**을 쓴다(2026-11-19).

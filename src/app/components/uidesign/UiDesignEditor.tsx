@@ -10,7 +10,7 @@ import { DockButtons, PanelCloseButton, SideDock } from "@/app/components/editor
 import { VersionHistoryPanel, promptTitle } from "@/app/components/editor-shell/VersionHistoryPanel";
 import { useProfile } from "@/app/state/profile";
 import { f, editorType } from "@/app/styleTokens";
-import artUiDesign from "@/assets/home/editor/ui-design.png";
+import artUiDesign from "@/assets/home/features/ui-design.png";
 
 import { DesignFile, type FileApi } from "./DesignFile";
 import { ThreadPopover } from "./Comments";

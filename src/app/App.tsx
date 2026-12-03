@@ -30,11 +30,12 @@ import { IconButton } from "@/app/components/common/IconButton";
 import { useFocusTrap } from "@/app/components/common/useFocusTrap";
 import ClampedText from "@/app/components/common/ClampedText";
 import { COMPOSER_PLACEHOLDER } from "@/app/copy";
-import { color, controlHeight, f, motion, radius, shadow, SUBTITLE_COLOR, typography } from "@/app/styleTokens";
+import { color, controlHeight, f, featureEntry, motion, radius, shadow, SUBTITLE_COLOR, typography } from "@/app/styleTokens";
 import FormFillDesktop from "@/app/components/formfill/FormFillDesktop";
 import RecommendedCarousel from "@/app/components/home/RecommendedCarousel";
 import HomeSearch from "@/app/components/home/HomeSearch";
-import { EditorQuickLinks, type EditorKind } from "@/app/components/home/EditorQuickLinks";
+import { type EditorKind } from "@/app/components/home/EditorQuickLinks";
+import { HomeFeatureGrid } from "@/app/components/home/HomeFeatureGrid";
 import { HomeB } from "@/app/components/home/HomeB";
 import { MyWorkScreen as MyWorkList, PINS_EVENT } from "@/app/components/mywork/MyWorkScreen";
 import { EDITOR_APPS, EDITOR_GROUPS } from "@/app/components/editor-shell/apps";
@@ -2213,7 +2214,7 @@ function FormsAIScreen({ activeTab, onTabChange, sortOption, onSortChange, scrol
 // ─── 화면 컴포넌트 ────────────────────────────────────────────────────────────
 
 /** 홈 시안 비교 스위치(2026-11-20, 임시) — 오른쪽 아래. B안을 지우면 이것도 지운다 */
-function HomeVariantSwitch({ value, onChange }: { value: "a" | "b"; onChange: (v: "a" | "b") => void }) {
+function HomeVariantSwitch({ value, onChange }: { value: HomeVariant; onChange: (v: HomeVariant) => void }) {
   return (
     <div className="fixed bottom-5 right-5 z-40 flex items-center gap-1 rounded-full bg-white p-1" style={{ ...f, boxShadow: "0px 8px 24px rgba(15,23,42,0.14)", border: `1px solid ${color.border.default}` }} role="radiogroup" aria-label="홈 시안">
       <span className="pl-3 pr-1" style={{ fontSize: 13, fontWeight: 600, color: color.text.secondary }}>홈 시안</span>
@@ -2224,7 +2225,16 @@ function HomeVariantSwitch({ value, onChange }: { value: "a" | "b"; onChange: (v
   );
 }
 
-function HomeScreen({ onSelectTask, onOpenCardNews, onOpenEditor, onSearch, onHelp, onViewAllTemplates, autoFocusHelper, onAutoFocusHelperHandled }: {
+type HomeVariant = "a" | "b";
+
+/** 데스크톱 홈: 첫 화면 맨 아래에 걸쳐 보일 템플릿 썸네일 높이, 격자 ↔ 템플릿 간격의 하한과 "여기까지만 간격에" 기준(HomeScreen) */
+const TEMPLATE_PEEK = 48;
+const TEMPLATE_GAP_MIN = 48;
+const TEMPLATE_GAP_SOFT = 160;
+
+function HomeScreen({ onSelectTask, onOpenCardNews, onOpenEditor, onSearch, onHelp, onViewAllTemplates, autoFocusHelper, onAutoFocusHelperHandled, onSoon }: {
+  /** 기능 격자에서 아직 화면이 없는 기능을 눌렀을 때 */
+  onSoon: (label: string) => void;
   onSelectTask: (taskId: string) => void;
   /** 작업별로 시작하기의 카드뉴스 카드 — 카드뉴스 브리프 편집 화면을 연다 */
   onOpenCardNews: () => void;
@@ -2242,8 +2252,45 @@ function HomeScreen({ onSelectTask, onOpenCardNews, onOpenEditor, onSearch, onHe
   // 셸(App)이 아니라 스크롤 컨테이너인 이 main 안에서 렌더한다.
   const isTabletRange = useIsTabletRange();
 
+  // 템플릿 살짝 보이기(2026-12-03, 데스크톱 1200 이상): 창 높이에 맞춰 첫 화면 맨 아래에 템플릿 썸네일 윗부분이
+  // TEMPLATE_PEEK 만큼만 걸치게 한다. 남는 높이는 격자 ↔ 템플릿 간격에 TEMPLATE_GAP_SOFT 까지 넣고,
+  // 그보다 크면 넘는 몫을 반씩 히어로 위(main 위쪽 여백)와 간격에 나눠 히어로가 가운데로 내려오게 한다.
+  // 창이 낮으면 간격은 TEMPLATE_GAP_MIN. 위쪽 여백은 격자를 움직이므로 잴 때 지금 넣어 둔 몫을 빼고 계산한다.
+  const mainRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const main = mainRef.current, body = bodyRef.current;
+    if (!main || !body) return;
+    const wide = window.matchMedia("(min-width: 1200px)");
+    const fit = () => {
+      if (!wide.matches) { body.style.removeProperty("--home-section-gap"); main.style.removeProperty("padding-top"); return; }
+      const grid = body.querySelector(".feature-catalog"), section = body.querySelector("#template-start");
+      const thumb = section?.querySelector("img");
+      if (!grid || !section || !thumb) return;
+      const top = main.getBoundingClientRect().top - main.scrollTop;
+      const lifted = parseFloat(main.style.paddingTop) || 0;
+      const gridEnd = grid.getBoundingClientRect().bottom - top - lifted;
+      const headH = thumb.getBoundingClientRect().top - section.getBoundingClientRect().top; // 섹션 제목 + 부제 + 간격
+      const room = main.clientHeight - gridEnd - headH - TEMPLATE_PEEK;
+      const extra = Math.max(room - TEMPLATE_GAP_SOFT, 0);
+      const gap = Math.max(Math.min(room, TEMPLATE_GAP_SOFT) + extra / 2, TEMPLATE_GAP_MIN);
+      main.style.paddingTop = `${Math.round(extra / 2)}px`;
+      body.style.setProperty("--home-section-gap", `${Math.round(gap)}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(main);
+    const grid = body.querySelector(".feature-catalog");
+    if (grid) ro.observe(grid);
+    wide.addEventListener("change", fit);
+    // 썸네일 이미지가 늦게 뜨면 섹션 제목 높이가 바뀌지 않아도 한 번 더 맞춘다
+    const t = window.setTimeout(fit, 400);
+    return () => { ro.disconnect(); wide.removeEventListener("change", fit); window.clearTimeout(t); };
+  }, []);
+
   return (
     <main
+      ref={mainRef}
       className="flex-1 flex flex-col pb-6 overflow-y-auto"
       style={{ scrollbarWidth: "none", paddingLeft: "var(--gap-screen-x)", paddingRight: "var(--gap-screen-x)" }}
     >
@@ -2263,10 +2310,11 @@ function HomeScreen({ onSelectTask, onOpenCardNews, onOpenEditor, onSearch, onHe
             섹션 자신의 margin-top으로 관리한다(RecommendedCarousel·TaskGrid 둘 다
             --home-section-gap) — 위 섹션 padding-bottom과 중복 합산되지 않도록
             한 곳(아래 섹션의 margin-top)에서만 정한다. */}
-        <div className="home-body w-full mx-auto flex flex-col" style={{ maxWidth: "var(--home-container)" }}>
-          <div className="flex flex-col items-center" style={{ gap: 24 }}>
+        <div ref={bodyRef} className="home-body w-full mx-auto flex flex-col" style={{ maxWidth: "var(--home-container)" }}>
+          {/* 검색창 ↔ 기능 격자 featureEntry.searchGap(40). 2026-12-03 "편집기 바로 열기" 줄(EditorQuickLinks, 8개)을 기능 17개 격자로 바꿨다 */}
+          <div className="flex flex-col items-center" style={{ gap: featureEntry.searchGap }}>
             <HomeSearch onSearch={onSearch} onHelp={onHelp} autoFocusHelper={autoFocusHelper} onAutoFocusHelperHandled={onAutoFocusHelperHandled} />
-            <EditorQuickLinks onOpenEditor={onOpenEditor} />
+            <HomeFeatureGrid onOpenEditor={onOpenEditor} onSearch={onSearch} onOpenCardNews={onOpenCardNews} onSoon={onSoon} />
           </div>
           <RecommendedCarousel onSelectTemplate={onSelectTask} onViewAll={onViewAllTemplates} />
           {/* "작업별로 시작하기"(TaskGrid)는 2026-11-19 요청으로 홈에서 뺐다. 컴포넌트 파일은 남겨 둠 */}
@@ -5492,8 +5540,8 @@ export default function App() {
   // 사이드바 "최근 작업"에서 연 파일 — 편집기를 그 파일로 연다(없으면 새 빈 파일)
   const [docInitialId, setDocInitialId] = useState<string | undefined>();
   // 홈 B안(2026-11-20 시안) — 지우려면 이 블록 · HomeB 렌더 · HomeVariantSwitch · components/home/HomeB.tsx 를 지운다
-  const [homeVariant, setHomeVariantRaw] = useState<"a" | "b">(() => { try { return localStorage.getItem("ddalkkak.homeVariant") === "b" ? "b" : "a"; } catch { return "a"; } });
-  const setHomeVariant = (v: "a" | "b") => { setHomeVariantRaw(v); try { localStorage.setItem("ddalkkak.homeVariant", v); } catch { /* 이번 세션만 */ } };
+  const [homeVariant, setHomeVariantRaw] = useState<HomeVariant>(() => { try { return localStorage.getItem("ddalkkak.homeVariant") === "b" ? "b" : "a"; } catch { return "a"; } });
+  const setHomeVariant = (v: HomeVariant) => { setHomeVariantRaw(v); try { localStorage.setItem("ddalkkak.homeVariant", v); } catch { /* 이번 세션만 */ } };
   const [docStart, setDocStart] = useState<{ template?: { id: string; withAi: boolean }; prompt?: string; key: number } | undefined>();
   const [uiInitialId, setUiInitialId] = useState<string | undefined>();
   /** 에디터(UI 디자인·한글·워드)는 한 번에 하나. 닫을 때는 둘 다 닫는다 */
@@ -5699,6 +5747,7 @@ export default function App() {
       {screen === "home" && !editorOpen && !workspace && <HomeVariantSwitch value={homeVariant} onChange={setHomeVariant} />}
       {screen === "home" && homeVariant === "a" && (
         <HomeScreen
+          onSoon={(label) => showToast(`${label} 기능은 아직 준비 중이에요.`)}
           // 카드(전체 기능·대표 카테고리·바로 시작하기 캐러셀)를 눌러도 더 이상 아무
           // 화면도 열지 않는다(2026-09-18, "템플릿을 골라 주세요" 목록 화면 제거) —
           // 검색 결과에서 템플릿을 여는 openTemplate과는 다른, 이 진입로만 없앤다.

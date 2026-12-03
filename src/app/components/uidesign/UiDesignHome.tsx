@@ -4,7 +4,7 @@ import { ChevronDown, Copy, FolderOpen, Home, LayoutGrid, LayoutList, Link2, Mes
 import { showToast } from "@/app/components/common/Toast";
 import { COMMENT_SHORTCUT, relTime } from "@/app/components/editor-shell/comments";
 import { color, f, editorType } from "@/app/styleTokens";
-import artUiDesign from "@/assets/home/editor/ui-design.png";
+import artUiDesign from "@/assets/home/features/ui-design.png";
 
 import { NodeView } from "./Canvas";
 import { EDITOR_ACCENT, TEMPLATES, docFromSteps, type Doc } from "./model";

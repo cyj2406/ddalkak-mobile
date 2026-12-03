@@ -21,13 +21,21 @@ const EDITORS: { kind: Exclude<EditorKind, "layer">; label: string; hint: string
  * 늘 렌더링해 연결한다 — hidden 이어도 aria-describedby 참조로는 읽힌다. 버튼에 직접 준 aria-describedby 가 Radix 가
  * 열릴 때만 넣는 값보다 우선하므로 hover 여부와 관계없이 연결이 유지된다.
  */
-function EntryButton({ label, hint, onClick, children, badge, ariaLabel }: {
+export function EntryButton({ label, hint, onClick, children, badge, ariaLabel, width = editorEntry.item, pad = editorEntry.pad, iconSize = editorEntry.icon, labelSize = editorEntry.labelSize, labelWeight = 500, labelLineHeight = editorEntry.labelLineHeight, labelColor = typography.body.color }: {
   label: string;
   hint: string;
   onClick: () => void;
   children: ReactNode;
   badge?: string;
   ariaLabel?: string;
+  /** 항목 크기 — 기본은 홈 편집기 줄(editorEntry). 홈 기능 격자는 featureEntry 값을 넘긴다(모양과 hover 는 같다) */
+  width?: number;
+  pad?: number | string;
+  iconSize?: number;
+  labelSize?: number;
+  labelWeight?: number;
+  labelLineHeight?: number;
+  labelColor?: string;
 }) {
   const hintId = `editor-hint-${useId()}`;
   return (
@@ -40,9 +48,9 @@ function EntryButton({ label, hint, onClick, children, badge, ariaLabel }: {
           aria-label={ariaLabel}
           aria-describedby={hintId}
           className="editor-entry shrink-0 flex flex-col items-center outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4f7bff]"
-          style={{ width: editorEntry.item, padding: editorEntry.pad, gap: editorEntry.space, borderRadius: radius.card, transition: `background-color ${motion.fast}`, scrollSnapAlign: "start" }}
+          style={{ width, padding: pad, gap: editorEntry.space, borderRadius: radius.card, transition: `background-color ${motion.fast}`, scrollSnapAlign: "start" }}
         >
-          <span className="relative flex items-center justify-center" style={{ width: editorEntry.icon, height: editorEntry.icon }}>
+          <span className="relative flex items-center justify-center" style={{ width: iconSize, height: iconSize }}>
             {children}
             {badge && (
               <span aria-hidden className="absolute" style={{ top: editorEntry.badgeTop, right: editorEntry.badgeRight }}>
@@ -52,7 +60,7 @@ function EntryButton({ label, hint, onClick, children, badge, ariaLabel }: {
           </span>
           <span
             className="whitespace-nowrap"
-            style={{ ...f, fontWeight: 500, fontSize: editorEntry.labelSize, lineHeight: `${editorEntry.labelLineHeight}px`, letterSpacing: "-0.2px", color: typography.body.color }}
+            style={{ ...f, fontWeight: labelWeight, fontSize: labelSize, lineHeight: `${labelLineHeight}px`, letterSpacing: "-0.2px", color: labelColor }}
           >
             {label}
           </span>

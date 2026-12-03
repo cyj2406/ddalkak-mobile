@@ -65,7 +65,7 @@
      예전 --home-block-gap(44px, 히어로 → 인기 템플릿)은 이 값으로 합쳐 없앴다.
      섹션 제목 ↔ 서브카피는 --home-title-sub, 서브카피 ↔ 콘텐츠는 --home-sub-content(HomeSectionHeader).
      한 덩어리 안(검색창 ↔ 도움받기 배너)은 --home-cluster-gap. */
-  --home-section-gap: 80px;
+  --home-section-gap: 80px; /* 2026-12-03 64로 줄였다가 80으로 되돌림: 덩어리 안(검색창 아래 40)의 2배라야 히어로와 템플릿이 끊겨 읽힌다 */
   --home-title-sub: 4px;
   --home-sub-content: 24px;
   --home-cluster-gap: 12px;

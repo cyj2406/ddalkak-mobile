@@ -173,6 +173,55 @@ export const editorEntry = {
 } as const;
 
 /**
+ * 홈 기능 격자(2026-12-03, home/HomeFeatureGrid) — 기획 사이트(main-redesign-eta)의 메뉴 카탈로그 수치 그대로.
+ * 17개 기능을 세 묶음(오피스 스위트, 콘텐츠 제작, 디자인 스튜디오)으로 나눠 보여 준다.
+ * hover 와 툴팁은 editorEntry 와 같은 EntryButton(color.surface.hover, radius.card) — 수치만 다르다.
+ *   item, icon, pad : 항목 폭 84, 아이콘 56, 안쪽 여백 위 8 좌우 6 아래 10
+ *   label*          : 13px / 600 / 행간 18
+ *   perRow          : 한 묶음의 한 줄 항목 수(5개 묶음은 3 + 2 가운데 정렬)
+ *   gap             : 묶음 안 항목 사이(가로, 세로 같다)
+ *   groupGapX/Y     : 묶음 사이 가로 20(세로 구분선 양옆), 줄이 바뀔 때 세로 28
+ *   headGap         : 묶음 제목 블록 ↔ 아이콘
+ *   title*, sub*    : 묶음 제목 15/700, 설명 12/500
+ *   tile*, glyph*   : 아이콘 타일(연한 자기 색 바탕 + 옅은 테두리, 모서리 radius.card)과 그 안 선 아이콘
+ */
+export const featureEntry = {
+  item: 84,
+  /** 그림 아이콘 크기. 192px 캔버스의 160px 안전 영역이 화면에서 약 60px로 보인다.
+   *  2026-12-03 64 → 72: 홈의 주인공이 편집기 기능이라 검색창(높이 78)에 눌리지 않게 키웠다 */
+  icon: 72,
+  pad: "8px 6px 10px",
+  labelSize: 14,
+  /** 라벨 14 / 500 / typography.body 색(2026-12-03 최종, 젠스파크식 위계): 누를 대상인 라벨이 길 안내인 묶음 제목
+   *  (14 / 500 / secondary)보다 진하다. 격자의 무게는 72px 그림이 맡고, 굵은 먹색은 화면에서 히어로 제목 하나만 남긴다 */
+  labelWeight: 500,
+  labelLineHeight: 20,
+  perRow: 3,
+  /** 태블릿(768~1199)은 세 묶음을 계속 나란히 두고 묶음 안만 2열(2026-12-03, 2 + 1 로 접히던 것 대신) */
+  perRowTablet: 2,
+  /** 모바일(767 이하) 묶음 사이 간격. 모바일은 묶음마다 한 줄 가로 스크롤 */
+  groupGapMobile: 24,
+  /** 모바일 가로 스크롤 줄에 보이는 항목 수(걸친 것 포함). 항목 폭은 화면 폭에 맞춰 item ~ itemMobileMax 사이 */
+  visibleMobile: 3.6,
+  itemMobileMax: 104,
+  gap: 8,
+  groupGapX: 20,
+  groupGapY: 28,
+  headGap: 12,
+  /** 묶음 제목 14 / 500 / color.text.secondary: 제목이 아니라 길 안내 표지. 부제는 2026-12-03 없앴다 */
+  titleSize: 14,
+  titleWeight: 500,
+  /** 검색창 ↔ 격자(2026-12-03 24 → 40 → 48). 격자가 검색창 부속이 아니라 자기 자리를 가진 블록으로 읽히게.
+   *  격자 ↔ 템플릿(--home-section-gap 80)보다는 충분히 좁아 위쪽은 한 덩어리로 남는다 */
+  searchGap: 48,
+} as const;
+
+/** 기능 격자 전체 폭 = 묶음 3개(84 × 3 + 8 × 2 = 268) + 구분선 2개와 양옆 간격(20 + 1 + 20) = 886.
+ *  홈 검색창 최대 폭도 이 값을 쓴다(2026-12-03, 검색창 760 · 격자 886 으로 가운데 축이 어긋나던 것을 맞춤) */
+export const featureCatalogWidth =
+  3 * (featureEntry.perRow * featureEntry.item + (featureEntry.perRow - 1) * featureEntry.gap) + 2 * (2 * featureEntry.groupGapX + 1);
+
+/**
  * 라운드 — 요금제 페이지 기준 값. 버튼·입력창 등 "조작 가능한 요소"는 control 하나로
  * 통일돼 있었고(14px), 카드는 강조도에 따라 두 단계(16 / 20)로 이미 나뉘어 있었다.
  */

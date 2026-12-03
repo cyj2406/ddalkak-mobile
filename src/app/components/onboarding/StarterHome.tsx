@@ -12,7 +12,8 @@ import { track } from "./track";
  */
 // 홈 B안: 새로 만들기 줄 / 지금 홈(A안): 편집기 바로 열기 줄(2026-11-20 지금 홈에도 적용, 예전 홈 온보딩 대신)
 const ROWS = {
-  a: { row: '[data-onboarding="editor-row"]', hangul: '[data-onboarding="editor-row"] button[aria-label="한글 편집기 열기"]' },
+  // 지금 홈: 2026-12-03 편집기 줄 대신 기능 격자 — 오피스 스위트 묶음과 HWP
+  a: { row: '[data-onboarding="office-group"]', hangul: '[data-onboarding="office-group"] button[aria-label="HWP 열기"]' },
   b: { row: '[data-onboarding="new-row"]', hangul: '[data-onboarding="new-row"] button[aria-label="한글 새로 만들기"]' },
 };
 
